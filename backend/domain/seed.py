@@ -31,3 +31,18 @@ def seed(conn):
                 for rail, shift in (("hook", 0), ("slide", .3)) for ix in range(36)
             ],
         )
+        paired = Random(8801)
+        cursor.executemany(
+            """
+            INSERT INTO bench_pair_readings(pair_ref,rail_family,divider_ref,sanitation_batch,original_mm,replacement_mm,recorded_by)
+            VALUES(%s,%s,%s,%s,%s,%s,'operator') ON CONFLICT(pair_ref) DO NOTHING
+            """,
+            [
+                (f"{rail.upper()}-PAIR-{ix:02}", rail, dividers[ix % len(dividers)], f"WIPE-B{ix % 3}",
+                 original, round(original * 1.08 + .06 + paired.gauss(0, .008), 3))
+                for rail, shift, dividers in
+                (("hook", 0, ("DIV-A390", "DIV-W410")), ("slide", .3, ("DIV-B398",)))
+                for ix in range(24)
+                for original in [round(1.15 + shift + paired.lognormvariate(-.17, .24), 3)]
+            ],
+        )

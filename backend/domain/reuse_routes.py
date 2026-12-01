@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends
 
 from core.access import allow
 from core.db import transaction
-from domain import bench_loads, bin_releases, fixture_jobs, reuse_candidates, sanitation_slips
+from domain import bench_loads, bin_releases, fixture_jobs, rejudgments, reuse_candidates, sanitation_slips
 from domain.contracts import CandidateInput, LoadInput, ReleaseInput, WipeInput
 
 router = APIRouter(tags=["隔断试装、擦拭和复用签"])
@@ -20,7 +20,8 @@ def evidence(code: str, _actor=Depends(allow())):
     with transaction() as conn:
         conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         return {"candidate": reuse_candidates.get(conn, code), "sanitation": sanitation_slips.latest(conn, code),
-                "test_load": bench_loads.latest(conn, code), "release": bin_releases.read(conn, code)}
+                "test_load": bench_loads.latest(conn, code), "rejudgment": rejudgments.latest_for(conn, code),
+                "release": bin_releases.read(conn, code)}
 
 
 @router.post("/divider-candidates/{code}/wipe-slips", status_code=201)

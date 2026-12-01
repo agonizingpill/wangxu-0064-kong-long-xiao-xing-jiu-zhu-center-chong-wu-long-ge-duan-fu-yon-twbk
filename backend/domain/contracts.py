@@ -59,6 +59,15 @@ class ReferenceInput(Input):
     sanitation_batch: Key
 
 
+class PairInput(Input):
+    pair_ref: Key
+    rail_family: RailFamily
+    divider_ref: Key
+    sanitation_batch: Key
+    original_mm: Deflection
+    replacement_mm: Deflection
+
+
 class ReleaseInput(Input):
     job_id: int = Field(gt=0)
     bin_tag: Key

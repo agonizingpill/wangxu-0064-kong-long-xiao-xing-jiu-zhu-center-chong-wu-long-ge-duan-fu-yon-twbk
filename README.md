@@ -29,6 +29,10 @@ docker compose exec -T backend python -m scripts.seed_demo
 
 用 `GET /cage-divider-stock` 查看样例库存，`GET /clean-load-references/hook` 看挂钩栏型参考。 `POST /divider-candidates` 后依序在 `/divider-candidates/{code}/wipe-slips`、`/bench-loads`、`/distribution-screen`、`/reuse-release` 写证据、分析与提交审批；轮询 `GET /jobs/{id}` 并查看 `GET /divider-candidates/{code}`。
 
+## 台架送修与换算
+
+原台架送修、替换台架读数有偏差时，按栏型用 `POST /bench-pair-readings` 登记两台台架对同一隔断的成对读数（含清洁批）。 `POST /bench-conversions/{family}/fit` 用全部成对读数拟合线性换算，并按清洁批轮流留出整批验算：留不出足够训练对、或留出批的换算判定与原台架判定不一致时返回 409 且不启用。验算通过即启用并自动入队重判。新台架读数照常照录；启用后对待定（hold）测次按换算后的原台架读数重判，超出配对范围的测次暂扣。重判分批落库、幂等，`POST /bench-conversions/{family}/rejudge` 可从未判完的测次续跑。 `POST /bench-conversions/{family}/disable` 停用换算后，凭换算重判签出的隔断停止签发（停用与领用同时提交时先办成的算数），已签出的保留原凭证。签牌在 `GET /divider-candidates/{code}` 的 `release` 中附照录原读数、换算读数与换算依据。
+
 | 部件 | 作用 |
 |---|---|
 | Python 3.12 / FastAPI | 物资、持有、点物和审批 |
